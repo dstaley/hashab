@@ -1,6 +1,7 @@
-import { expect, test } from "bun:test";
-import wasmUrl from "./zig-out/calcHashAB.wasm";
-import testData from "./test-data.json";
+import test from "node:test";
+import assert from "node:assert/strict";
+import source wasmModule from "./zig-out/calcHashAB.wasm";
+import testData from "./test-data.json" with { type: "json" };
 
 function hexToBytes(hex: string): Uint8Array {
   const bytes = new Uint8Array(hex.length / 2);
@@ -16,9 +17,7 @@ function bytesToHex(bytes: Uint8Array): string {
     .join("");
 }
 
-const wasmBuffer = await Bun.file(wasmUrl).arrayBuffer();
-
-const { instance } = await WebAssembly.instantiate(wasmBuffer, {});
+const instance = await WebAssembly.instantiate(wasmModule, {});
 
 const { getInputSha1, getInputUuid, getOutput, calculateHash, memory } =
   instance.exports as {
@@ -48,6 +47,6 @@ for (const testCase of testData) {
     const result = mem.slice(outputPtr, outputPtr + 57);
     const resultHex = bytesToHex(result);
 
-    expect(resultHex).toBe(testCase.target);
+    assert.strictEqual(resultHex, testCase.target);
   });
 }

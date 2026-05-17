@@ -27,7 +27,7 @@ pub fn build(b: *std.Build) void {
             .link_libc = true,
         }),
     });
-    test_data.addCSourceFiles(.{ .files = c_sources, .flags = c_flags });
+    test_data.root_module.addCSourceFiles(.{ .files = c_sources, .flags = c_flags });
     test_data.root_module.addIncludePath(b.path("src"));
 
     const run_test_data = b.addRunArtifact(test_data);
@@ -44,7 +44,7 @@ pub fn build(b: *std.Build) void {
             .link_libc = true,
         }),
     });
-    test_lib.addCSourceFiles(.{ .files = c_sources, .flags = c_flags });
+    test_lib.root_module.addCSourceFiles(.{ .files = c_sources, .flags = c_flags });
     test_lib.root_module.addIncludePath(b.path("src"));
 
     const run_test_lib = b.addRunArtifact(test_lib);
@@ -69,7 +69,7 @@ pub fn build(b: *std.Build) void {
             .optimize = .ReleaseSmall,
         }),
     });
-    wasm.addCSourceFiles(.{ .files = c_sources, .flags = c_flags });
+    wasm.root_module.addCSourceFiles(.{ .files = c_sources, .flags = c_flags });
     wasm.root_module.addIncludePath(b.path("src"));
     wasm.entry = .disabled;
     wasm.rdynamic = true;
