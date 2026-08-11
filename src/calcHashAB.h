@@ -9,4 +9,4 @@
  * @param uuid Input UUID (8 bytes)
  * @param rnd_bytes Random bytes (23 bytes)
  */
-void calcHashAB(uint8_t* target, uint8_t* sha1, uint8_t* uuid, const uint8_t* rnd_bytes);
+void calcHashAB(uint8_t* target, const uint8_t* sha1, const uint8_t* uuid, const uint8_t* rnd_bytes);

@@ -2,10 +2,12 @@ const std = @import("std");
 
 const c_sources = &.{
     "src/calcHashAB.c",
-    "src/generate_initial_buffer.c",
-    "src/generate_key_material.c",
-    "src/generate_buffer_from_state_mixing.c",
-    "src/data/data.c",
+    "src/edonr.c",
+    "src/cipher.c",
+    "src/cipher_tables.c",
+    "src/expand.c",
+    "src/hash.c",
+    "src/reduce.c",
 };
 
 const c_flags = &.{
@@ -71,8 +73,14 @@ pub fn build(b: *std.Build) void {
     });
     wasm.root_module.addCSourceFiles(.{ .files = c_sources, .flags = c_flags });
     wasm.root_module.addIncludePath(b.path("src"));
+    wasm.root_module.export_symbol_names = &.{
+        "calculateHash",
+        "getOutput",
+        "getInputUuid",
+        "getInputSha1",
+    };
     wasm.entry = .disabled;
-    wasm.rdynamic = true;
+    wasm.stack_size = 4096;
 
     const install_wasm = b.addInstallArtifact(wasm, .{
         .dest_dir = .{ .override = .prefix },
