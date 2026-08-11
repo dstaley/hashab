@@ -2,7 +2,7 @@
 
 HashAB is a cryptographic hash used on the sixth- and seventh-generation iPod nano (as well as in several versions of iOS), named after its position at 0xAB in `iTunesCDB`. This hash is used to prevent non-iTunes applications from editing the database files used on iPod nano; if the hash doesn't match what's expected, iPod nano will refuse to parse the database, and iTunes will display an error message saying the iPod must be restored to factory settings.
 
-This repository contains a C implementation of HashAB, reverse engineered from [libhashab32.so](./libhashab32.so), a 32-bit Linux shared library that appeared online sometime around late 2010.
+This repository contains a C implementation of HashAB, reverse engineered from a decrypted version of the firmware from a sixth-generation iPod nano and validated agaisnt [libhashab32.so](./libhashab32.so), a 32-bit Linux shared library that appeared online sometime around late 2010.
 
 ## WebAssembly
 
@@ -20,7 +20,7 @@ The WebAssembly module exports four functions:
 In addition to the four functions, the module also exports its memory, which is used to write inputs and read the output.
 
 ```ts
-import wasmUrl from "./calcHashAB.wasm";
+import source wasmModule from "./calcHashAB.wasm";
 
 const sha1 = new Uint8Array([
   /* ... */
@@ -29,8 +29,7 @@ const uuid = new Uint8Array([
   /* ... */
 ]);
 
-const wasmBuffer = await Bun.file(wasmUrl).arrayBuffer();
-const { instance } = await WebAssembly.instantiate(wasmBuffer, {});
+const instance = await WebAssembly.instantiate(wasmModule, {});
 
 const { getInputSha1, getInputUuid, getOutput, calculateHash, memory } =
   instance.exports as {
@@ -60,9 +59,9 @@ const result = mem.slice(outputPtr, outputPtr + 57);
 There are three levels of tests in this repo:
 
 1. A set of 100 test cases in [test-data.json](./test-data.json) that can be tested with `zig build test-data`
-1. A test of the generated WebAssembly module that uses the same test cases as above that can be tested with `zig build wasm && bun test`
+1. A test of the generated WebAssembly module that uses the same test cases as above that can be tested with `zig build wasm && node --test`
 1. A test program that compares the result of the C implementation against the original `libhashab32.so` across 10,000 randomly generated inputs, which can be run via the included `Dockerfile` with `docker build --platform linux/386 -t hashab:latest . && docker run --rm --platform linux/386 hashab:latest`
 
 ## License
 
-All code in this repository is made available under [The Unlicense](./LICENSE).
+Unless otherwise noted as such, all code in this repository is made available under [The Unlicense](./LICENSE).
